@@ -1,0 +1,1 @@
+var e;function t(t,n=3200){let r=document.querySelector(`#toast`);if(!r)return;let i=r.querySelector(`[data-toast-text]`);i&&(i.textContent=t),r.classList.add(`is-visible`),window.clearTimeout(e),e=window.setTimeout(()=>r.classList.remove(`is-visible`),n)}function n(e){return String(Math.floor(e)).padStart(2,`0`)}export{t as n,n as t};
