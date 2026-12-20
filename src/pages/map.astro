@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SKILL_TOTAL, skillStages } from '../data/skills';
+import { noteUrl, url } from '../lib/url';
+
+const levels = [
+  { value: 0, label: '未点亮', hint: '还没开始' },
+  { value: 1, label: '生长中', hint: '正在生长' },
+  { value: 2, label: '已掌握', hint: '已掌握' },
+];
+---
+
+<BaseLayout
+  active="map"
+  title="学习地图 · Study 拾知"
+  description="Study 拾知 · 学习地图：从输入、加工、巩固到输出，十二个学习小技能。看见自己已经点亮了哪些，再选下一项慢慢练习。"
+>
+  <section class="page-hero page-hero--map">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-mark"></span> LEARNING GARDEN · 学习地图</p>
+      <h1 class="page-title">把学习，<br /><span class="hl">种成一座花园。</span></h1>
+    </div>
+    <p class="page-lede">
+      学习方法不是清单，而是一条从输入到输出的路。<br class="desktop-br" />
+      十二个小技能，不用一次全点亮；选一个最近想练的，让它先发芽。
+    </p>
+  </section>
+
+  <section class="map-overview" aria-label="学习地图进度">
+    <div class="map-overview-copy">
+      <span class="card-kicker">YOUR GARDEN SO FAR</span>
+      <h2><span data-map-lit>0</span> <small>/ {SKILL_TOTAL} 项已点亮</small></h2>
+      <p data-map-summary>花园还空着。从「元认知」或「费曼技巧」开始，都是很好的第一步。</p>
+      <div class="map-progress" role="progressbar" aria-label="已点亮技能比例" aria-valuemin="0" aria-valuemax={SKILL_TOTAL} aria-valuenow="0" data-map-progress>
+        <span data-map-bar></span>
+      </div>
+      <div class="map-legend">
+        <span><i class="legend-dot legend-dot--growing"></i> 生长中 <strong data-map-growing>0</strong></span>
+        <span><i class="legend-dot legend-dot--mastered"></i> 已掌握 <strong data-map-mastered>0</strong></span>
+        <span><i class="legend-dot"></i> 未点亮 <strong data-map-unlit>{SKILL_TOTAL}</strong></span>
+      </div>
+    </div>
+    <div class="map-overview-art" aria-hidden="true">
+      <span class="art-orbit art-orbit--one"></span>
+      <span class="art-orbit art-orbit--two"></span>
+      <span class="art-leaf art-leaf--one"><Icon name="leaf" size={26} /></span>
+      <span class="art-leaf art-leaf--two"><Icon name="leaf" size={19} /></span>
+      <span class="art-leaf art-leaf--three"><Icon name="leaf" size={15} /></span>
+      <span class="art-word">grow<br />slowly</span>
+    </div>
+  </section>
+
+  <div class="map-stages">
+    {skillStages.map((stage) => (
+      <section class={`map-stage map-stage--${stage.tone}`} aria-labelledby={`stage-${stage.id}`}>
+        <header class="stage-head">
+          <div class="stage-title">
+            <span class="stage-index">{stage.index}</span>
+            <div>
+              <span class="card-kicker">{stage.en}</span>
+              <h2 id={`stage-${stage.id}`}>{stage.title}</h2>
+            </div>
+          </div>
+          <p class="stage-motto">{stage.motto}</p>
+          <span class="stage-count"><strong data-stage-lit={stage.id}>0</strong> / {stage.skills.length} 已点亮</span>
+        </header>
+
+        <div class="skills-grid">
+          {stage.skills.map((skill, index) => (
+            <article class="skill-card" data-skill-card data-skill-id={skill.id} data-level="0">
+              <div class="skill-card-top">
+                <span class="skill-index">{stage.index}.{index + 1}</span>
+                <span class="skill-state" data-skill-state>未点亮</span>
+              </div>
+              <h3 class="skill-name">{skill.title}</h3>
+              <span class="skill-en">{skill.en}</span>
+              <p class="skill-subtitle">{skill.subtitle}</p>
+              <p class="skill-desc">{skill.description}</p>
+              <div class="skill-practice">
+                <span>试试这样练</span>
+                <p>{skill.practice}</p>
+              </div>
+              {skill.noteSlug && (
+                <a class="skill-note-link" href={noteUrl(skill.noteSlug)}>
+                  <Icon name="book" size={15} />
+                  <span>{skill.noteLabel?.replace(/^关联阅读：/, '') ?? skill.title}</span>
+                  <Icon name="arrow-up-right" size={14} />
+                </a>
+              )}
+              <div class="skill-levels" role="group" aria-label={`${skill.title} 的掌握程度`}>
+                {levels.map((level) => (
+                  <button
+                    type="button"
+                    data-skill-set={skill.id}
+                    data-level={level.value}
+                    aria-pressed={level.value === 0 ? 'true' : 'false'}
+                    aria-label={`${skill.title}：${level.hint}`}
+                  >
+                    {level.label}
+                  </button>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <aside class="map-foot-card">
+    <div>
+      <span class="card-kicker">A SMALL REMINDER</span>
+      <h2>点亮不是目的，用上才是。</h2>
+      <p>标记成「生长中」，就代表你愿意最近试它一次；等它自然变成习惯，再回来把它点亮成「已掌握」。你的选择只保存在这台设备里。</p>
+    </div>
+    <div class="map-foot-actions">
+      <a class="btn btn-primary" href={`${url('')}#focus`}>去专注一会儿 <Icon name="arrow-right" size={17} /></a>
+      <a class="btn btn-secondary" href={url('review/')}>去复习室 <Icon name="cards" size={17} /></a>
+    </div>
+  </aside>
+
+  <script>
+    import '../scripts/map';
+  </script>
+</BaseLayout>

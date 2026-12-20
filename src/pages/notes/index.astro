@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { categories, notes } from '../../data/notes';
+import { noteUrl } from '../../lib/url';
+
+const sorted = [...notes].sort((a, b) => a.order - b.order);
+---
+
+<BaseLayout
+  active="notes"
+  title="知识库 · Study 拾知"
+  description="Study 拾知 · 知识库：九篇关于学习方法的原创笔记，涵盖费曼技巧、主动回忆、间隔重复、卡片盒、康奈尔笔记、深度工作、元认知与番茄节奏。"
+>
+  <section class="page-hero">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-mark"></span> FIELD NOTES · 知识库</p>
+      <h1 class="page-title">把学到的，<br /><span class="hl">写成自己的。</span></h1>
+    </div>
+    <p class="page-lede">
+      九篇来自学习科学的小笔记，不谈速成，只谈那些经得起时间的方法。<br class="desktop-br" />
+      挑一篇不厚的，慢慢读；读完后，试着合上页面，用自己的话讲一遍。
+    </p>
+  </section>
+
+  <section class="notes-toolbar" aria-label="搜索与筛选笔记">
+    <div class="search-box">
+      <Icon name="search" size={19} />
+      <input
+        type="search"
+        data-note-search
+        placeholder="搜一搜：费曼、记忆、拖延、笔记…"
+        aria-label="搜索笔记"
+        autocomplete="off"
+      />
+      <button type="button" class="search-clear" data-search-clear aria-label="清空搜索" hidden>
+        <Icon name="x" size={16} />
+      </button>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-pills" role="group" aria-label="按分类筛选">
+        <button type="button" class="pill is-active" data-filter-cat="all" aria-pressed="true">全部</button>
+        {categories.map((category) => (
+          <button type="button" class="pill" data-filter-cat={category} aria-pressed="false">{category}</button>
+        ))}
+      </div>
+      <div class="notes-tools">
+        <span class="notes-count" data-notes-count aria-live="polite">共 {sorted.length} 篇笔记</span>
+        <label class="sort-label">
+          <span class="sr-only">排序方式</span>
+          <select class="sort-select" data-note-sort aria-label="排序方式">
+            <option value="order">按学习顺序</option>
+            <option value="short">从短到长</option>
+            <option value="long">从长到短</option>
+            <option value="title">按标题</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes-grid" data-notes-grid aria-live="polite" aria-label="笔记列表">
+    {sorted.map((note) => (
+      <article
+        class={`note-card note-card--${note.tone}`}
+        data-note-card
+        data-slug={note.slug}
+        data-category={note.category}
+        data-order={note.order}
+        data-minutes={note.readingTime}
+        data-title={note.title}
+        data-search={`${note.title} ${note.lede} ${note.category} ${note.tags.join(' ')}`}
+      >
+        <a class="note-card-link" href={noteUrl(note.slug)}>
+          <div class="note-card-top">
+            <span class="note-index">{String(note.order).padStart(2, '0')}</span>
+            <span class="note-category">{note.category}</span>
+            <span class="note-read-flag" data-read-flag hidden><Icon name="check" size={13} /> 已读</span>
+          </div>
+          <h2 class="note-card-title">{note.title}</h2>
+          <p class="note-card-lede">{note.lede}</p>
+          <div class="note-tags">
+            {note.tags.map((tag) => <span>#{tag}</span>)}
+          </div>
+          <div class="note-card-foot">
+            <span class="note-time"><Icon name="clock" size={15} /> 约 {note.readingTime} 分钟</span>
+            <span class="note-open">阅读笔记 <Icon name="arrow-up-right" size={15} /></span>
+          </div>
+        </a>
+      </article>
+    ))}
+  </section>
+
+  <section class="notes-empty" data-notes-empty hidden>
+    <span class="notes-empty-mark"><Icon name="search" size={28} /></span>
+    <h2>这一页还没有那样的笔记</h2>
+    <p>换个关键词，或者换一个分类看看。</p>
+    <button type="button" class="btn btn-secondary" data-clear-filters>清空筛选</button>
+  </section>
+
+  <aside class="notes-quiet-note">
+    <Icon name="leaf" size={17} />
+    <p><strong>关于这些笔记：</strong>它们都只是引子。真正让方法起作用的，是读完之后你愿意试的那一小步。</p>
+  </aside>
+
+  <script>
+    import '../../scripts/notes-index';
+  </script>
+</BaseLayout>

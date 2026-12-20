@@ -1,0 +1,219 @@
+---
+import '@fontsource-variable/fraunces/index.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/noto-serif-sc/index.css';
+import '@fontsource-variable/noto-sans-sc/index.css';
+import '../styles/global.css';
+import '../styles/pages.css';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: 'today' | 'notes' | 'map' | 'review';
+}
+
+const {
+  title = 'Study · 拾知 — 个人学习花园',
+  description = 'Study 拾知：一个安静的个人学习花园。用今日专注、知识库、学习地图与复习室，把今天学会的，种成明天的底气。',
+  active = 'today',
+} = Astro.props;
+
+const fullTitle = title.includes('Study') ? title : `${title} · Study 拾知`;
+const canonical = new URL(url(''), Astro.site).href;
+const ogImage = new URL(url('og.svg'), Astro.site).href;
+
+const navItems = [
+  { id: 'today', label: '今日', en: 'Today', icon: 'sun', href: '' },
+  { id: 'notes', label: '知识库', en: 'Notes', icon: 'book', href: 'notes/' },
+  { id: 'map', label: '学习地图', en: 'Learning Map', icon: 'map', href: 'map/' },
+  { id: 'review', label: '复习室', en: 'Review', icon: 'cards', href: 'review/' },
+] as const;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#F4EFE4" />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('study:theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="侧边导航">
+        <a class="brand" href={url('')} aria-label="Study 拾知 · 回到今日">
+          <span class="brand-seal"><Icon name="leaf" size={24} /></span>
+          <span class="brand-copy">
+            <span class="brand-name">Study<span class="brand-dot">.</span></span>
+            <span class="brand-tag">拾知 · 个人学习花园</span>
+          </span>
+        </a>
+
+        <p class="side-quote">
+          “慢慢来，比较快。”
+          <span>给每一位长期主义者</span>
+        </p>
+
+        <nav class="side-nav" aria-label="主导航">
+          <p class="side-label">学习空间 <span>MY GARDEN</span></p>
+          <ul>
+            {
+              navItems.map((item, index) => (
+                <li>
+                  <a
+                    class:list={['nav-item', { active: active === item.id }]}
+                    href={url(item.href)}
+                    aria-current={active === item.id ? 'page' : undefined}
+                  >
+                    <span class="nav-no">0{index + 1}</span>
+                    <span class="nav-icon"><Icon name={item.icon} size={19} /></span>
+                    <span class="nav-text">
+                      <span class="nav-title">{item.label}</span>
+                      <span class="nav-en">{item.en}</span>
+                    </span>
+                    <span class="nav-mark"><Icon name="arrow-up-right" size={15} /></span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="side-foot">
+          <div class="streak-pill">
+            <span class="streak-sprout"><Icon name="leaf" size={19} /></span>
+            <div class="streak-copy">
+              <span class="streak-kicker">连续学习</span>
+              <strong><span data-side-streak>3</span> <small>天</small></strong>
+            </div>
+            <span class="streak-whisper">每天一点点</span>
+          </div>
+
+          <div class="side-tools">
+            <button type="button" class="tool-btn" data-theme-toggle aria-label="切换明暗主题">
+              <span class="theme-icon theme-icon-sun"><Icon name="sun" size={17} /></span>
+              <span class="theme-icon theme-icon-moon"><Icon name="moon" size={17} /></span>
+              <span data-theme-label>夜间</span>
+            </button>
+            <button type="button" class="tool-btn" data-open-settings>
+              <Icon name="settings" size={17} />
+              <span>设置</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <header class="mobile-top">
+        <a class="brand brand--compact" href={url('')} aria-label="Study 拾知 · 回到今日">
+          <span class="brand-seal"><Icon name="leaf" size={19} /></span>
+          <span class="brand-copy">
+            <span class="brand-name">Study<span class="brand-dot">.</span></span>
+            <span class="brand-tag">拾知 · 个人学习花园</span>
+          </span>
+        </a>
+        <div class="mobile-actions">
+          <button type="button" class="icon-btn" data-theme-toggle aria-label="切换明暗主题">
+            <span class="theme-icon theme-icon-sun"><Icon name="sun" size={18} /></span>
+            <span class="theme-icon theme-icon-moon"><Icon name="moon" size={18} /></span>
+          </button>
+          <button type="button" class="icon-btn" data-open-settings aria-label="打开设置">
+            <Icon name="settings" size={18} />
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main">
+        <div class="main-inner">
+          <slot />
+          <footer class="site-footer">
+            <div class="footer-leaf"><Icon name="leaf" size={18} /></div>
+            <p><strong>Study<span class="brand-dot">.</span></strong> 拾知 — 在自己的时区里，慢慢生长。</p>
+            <p class="footer-note">学习记录只保存在这台设备 · 无账号 · 无追踪</p>
+          </footer>
+        </div>
+      </main>
+
+      <nav class="bottom-nav" aria-label="移动端导航">
+        {
+          navItems.map((item) => (
+            <a
+              class:list={['bottom-item', { active: active === item.id }]}
+              href={url(item.href)}
+              aria-current={active === item.id ? 'page' : undefined}
+            >
+              <span class="bottom-icon"><Icon name={item.icon} size={20} /></span>
+              <span>{item.label}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+      <div class="dialog-top">
+        <span class="kicker">SETTINGS · 学习数据</span>
+        <button type="button" class="icon-btn dialog-close" data-close-settings aria-label="关闭设置">
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+      <h2 id="settings-title">照料你的学习花园</h2>
+      <p class="dialog-lead">
+        Study 不上传你的任何学习记录。目标、专注分钟、技能进度和复习安排都只保存在当前浏览器的本地存储中，换设备或清除站点数据后不会自动同步。
+      </p>
+
+      <div class="setting-group">
+        <span class="setting-label">关于初始进度</span>
+        <p>第一次打开时，页面带有一份示例学习轨迹（几天专注记录、已读笔记与部分技能进度），方便直接体验各个页面。你可以随时把它换成真正属于自己的空白花园。</p>
+      </div>
+
+      <div class="setting-actions">
+        <button type="button" class="btn btn-outline" data-export-state>
+          <Icon name="download" size={17} /> 导出学习数据（JSON）
+        </button>
+        <button type="button" class="btn btn-outline" data-reset-demo>
+          <Icon name="refresh" size={17} /> 恢复演示进度
+        </button>
+        <button type="button" class="btn btn-danger" data-reset-blank>
+          <Icon name="trash" size={17} /> 清空为全新花园
+        </button>
+      </div>
+
+      <p class="dialog-footnote"><Icon name="leaf" size={14} /> 小提示：清空后无法恢复，建议先导出备份。</p>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <span class="toast-icon"><Icon name="leaf" size={17} /></span>
+      <span data-toast-text></span>
+    </div>
+
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>
